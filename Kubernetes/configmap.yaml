@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: three-tier
+data:
+  DB_HOST: "REPLACE_WITH_RDS_ENDPOINT_HOSTNAME"
+  DB_PORT: "5432"
+  DB_NAME: "appdb"
