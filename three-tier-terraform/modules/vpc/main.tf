@@ -27,9 +27,9 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name                                      = "${var.name}-public-${count.index + 1}"
-    "kubernetes.io/role/elb"                  = "1"
-    "kubernetes.io/cluster/${var.name}-eks"   = "shared"
+    Name                                    = "${var.name}-public-${count.index + 1}"
+    "kubernetes.io/role/elb"                = "1"
+    "kubernetes.io/cluster/${var.name}-eks" = "shared"
   }
 }
 
@@ -40,9 +40,9 @@ resource "aws_subnet" "private_app" {
   cidr_block        = cidrsubnet(var.vpc_cidr, 8, count.index + 10)
 
   tags = {
-    Name                                                = "${var.name}-private-app-${count.index + 1}"
-    "kubernetes.io/role/internal-elb"                   = "1"
-    "kubernetes.io/cluster/${var.name}-eks"             = "shared"
+    Name                                    = "${var.name}-private-app-${count.index + 1}"
+    "kubernetes.io/role/internal-elb"       = "1"
+    "kubernetes.io/cluster/${var.name}-eks" = "shared"
   }
 }
 

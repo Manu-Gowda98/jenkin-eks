@@ -29,5 +29,5 @@ resource "aws_db_instance" "this" {
 
   auto_minor_version_upgrade = true
   copy_tags_to_snapshot      = true
-  tags = { Name = "${var.name}-postgres" }
+  tags                       = { Name = "${var.name}-postgres" }
 }
