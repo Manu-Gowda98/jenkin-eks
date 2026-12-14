@@ -20,8 +20,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
+
+concurrency:
+  group: terraform-three-tier-dev
+  cancel-in-progress: false
 
 env:
   AWS_REGION: ap-southeast-2
@@ -29,8 +32,80 @@ env:
 
 jobs:
   terraform:
-    name: Terraform Plan and Apply
+    name: Terraform Infrastructure Deployment
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: three-tier-terraform
+
+    steps:
+      # 1. Checkout code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+
+      # 3. Configure AWS credentials
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Verify AWS identity
+      - name: Verify AWS Identity
+        run: aws sts get-caller-identity
+
+      # 4. Terraform Init
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      # 5. Terraform Format
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+
+      # 6. Terraform Validate
+      - name: Terraform Validate
+        run: terraform validate
+
+      # 7. Terraform Plan
+      - name: Terraform Plan
+        run: terraform plan -input=false -out=tfplan
+
+      # 8. Upload plan artifact
+      - name: Upload Terraform Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: three-tier-terraform/tfplan
+          retention-days: 1
+
+  # 9. Wait for manual approval
+  approval:
+    name: Manual Approval
+    runs-on: ubuntu-latest
+    needs: terraform
+
+    environment:
+      name: terraform-approval
+
+    steps:
+      - name: Approval Received
+        run: echo "Deployment approved. Terraform Apply can proceed."
+
+  # 10. Apply only after approval
+  terraform-apply:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+    needs:
+      - terraform
+      - approval
 
     defaults:
       run:
@@ -52,21 +127,14 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Verify AWS Identity
-        run: aws sts get-caller-identity
-
-      - name: Terraform Format
-        run: terraform fmt -check -recursive
-
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false
 
-      - name: Terraform Validate
-        run: terraform validate
-
-      - name: Terraform Plan
-        run: terraform plan -input=false -out=tfplan
+      - name: Download Terraform Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-plan
+          path: three-tier-terraform
 
       - name: Terraform Apply
-        if: github.event_name == 'workflow_dispatch'
         run: terraform apply -input=false -auto-approve tfplan
