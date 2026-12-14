@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    bucket       = "REPLACE_WITH_YOUR_TERRAFORM_STATE_BUCKET"
+    bucket       = "backend7483139"
     key          = "three-tier/dev/terraform.tfstate"
     region       = "ap-southeast-2"
     encrypt      = true
