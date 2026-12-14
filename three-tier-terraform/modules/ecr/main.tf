@@ -30,5 +30,5 @@ resource "aws_ecr_lifecycle_policy" "frontend" {
 
 resource "aws_ecr_lifecycle_policy" "backend" {
   repository = aws_ecr_repository.backend.name
-  policy = aws_ecr_lifecycle_policy.frontend.policy
+  policy     = aws_ecr_lifecycle_policy.frontend.policy
 }

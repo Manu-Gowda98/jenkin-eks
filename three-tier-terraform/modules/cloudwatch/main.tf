@@ -18,14 +18,14 @@ resource "aws_cloudwatch_dashboard" "this" {
   dashboard_body = jsonencode({
     widgets = [
       {
-        type = "metric"
-        x = 0
-        y = 0
-        width = 12
+        type   = "metric"
+        x      = 0
+        y      = 0
+        width  = 12
         height = 6
         properties = {
-          title = "RDS CPU utilization"
-          view = "timeSeries"
+          title  = "RDS CPU utilization"
+          view   = "timeSeries"
           region = data.aws_region.current.name
           period = 300
           metrics = [
@@ -34,14 +34,14 @@ resource "aws_cloudwatch_dashboard" "this" {
         }
       },
       {
-        type = "metric"
-        x = 12
-        y = 0
-        width = 12
+        type   = "metric"
+        x      = 12
+        y      = 0
+        width  = 12
         height = 6
         properties = {
-          title = "EKS cluster insights"
-          view = "timeSeries"
+          title  = "EKS cluster insights"
+          view   = "timeSeries"
           region = data.aws_region.current.name
           period = 300
           metrics = [
