@@ -5,16 +5,17 @@ on:
   push:
     branches:
       - main
+      - dev
     paths:
-      - 'terraform/**'
-      - '.github/workflows/terraform.yml'
+      - 'three-tier-terraform/**'
+      - '.github/workflows/terraform.yaml'
 
   pull_request:
     branches:
       - main
     paths:
-      - 'terraform/**'
-      - '.github/workflows/terraform.yml'
+      - 'three-tier-terraform/**'
+      - '.github/workflows/terraform.yaml'
 
   workflow_dispatch:
 
@@ -33,48 +34,39 @@ jobs:
 
     defaults:
       run:
-        working-directory: terraform
+        working-directory: three-tier-terraform
 
     steps:
-      # 1. Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Install Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.12.2
 
-      # 3. Configure AWS using OIDC
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # 4. Verify AWS identity
       - name: Verify AWS Identity
         run: aws sts get-caller-identity
 
-      # 5. Terraform format check
       - name: Terraform Format
         run: terraform fmt -check -recursive
 
-      # 6. Initialize Terraform
       - name: Terraform Init
         run: terraform init
 
-      # 7. Validate Terraform configuration
       - name: Terraform Validate
         run: terraform validate
 
-      # 8. Generate Terraform plan
       - name: Terraform Plan
         run: terraform plan -input=false -out=tfplan
 
-      # 9. Apply infrastructure only after approval
       - name: Terraform Apply
         if: github.event_name == 'workflow_dispatch'
         run: terraform apply -input=false -auto-approve tfplan
-```
