@@ -1,7 +1,14 @@
 resource "aws_db_subnet_group" "this" {
-  name       = "${var.name}-db-subnet-group"
+  name       = "${var.name}-db-subnet-group-v2"
   subnet_ids = var.private_subnet_ids
-  tags       = { Name = "${var.name}-db-subnet-group" }
+
+  tags = {
+    Name = "${var.name}-db-subnet-group-v2"
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_db_instance" "this" {
