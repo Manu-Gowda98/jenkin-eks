@@ -22,7 +22,7 @@ resource "aws_db_instance" "this" {
   vpc_security_group_ids = [var.rds_security_group_id]
   publicly_accessible    = false
 
-  backup_retention_period = 7
+  backup_retention_period = 1
   deletion_protection     = false
   skip_final_snapshot     = true
   multi_az                = false
